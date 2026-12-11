@@ -345,7 +345,8 @@ class Redeemer:
                         "batch_index": f"{i + 1}/{len(positions)}",
                     },
                 )
-                self._execute_redeem(w3, ctf, ct_address, condition_bytes)
+                if self._execute_redeem(w3, ctf, ct_address, condition_bytes) is False:
+                    continue
                 self._redeemed.add(condition_id)
                 self._failed_attempts.pop(condition_id, None)
                 logger.info("redeemer_success: %s", slug)
@@ -401,7 +402,7 @@ class Redeemer:
         ctf,
         ct_address: str,
         condition_id: bytes,
-    ) -> None:
+    ) -> bool:
         """Execute redeemPositions via Gnosis Safe."""
         signer = Account.from_key(self._private_key)
         proxy = Web3.to_checksum_address(self._proxy_address)
@@ -468,7 +469,7 @@ class Redeemer:
                     "max_gas_gwei": MAX_GAS_GWEI,
                 },
             )
-            return
+            return False
         tx_params["gasPrice"] = gas_price_wei
         try:
             tx_params["gas"] = (
@@ -522,3 +523,4 @@ class Redeemer:
                 "gas_used": receipt.gasUsed,
             },
         )
+        return True
